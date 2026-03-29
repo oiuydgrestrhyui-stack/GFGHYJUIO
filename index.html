@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>هايبر الصباحي | إبراهيم ممدوح - سوبر ماركت</title>
+    <!-- Font Awesome & Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: #f8f9fc;
+            color: #1e2a3e;
+            overflow-x: hidden;
+        }
+
+        /* Canvas 3D خفيف جداً مع لمسة بسيطة */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.2;
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            position: relative;
+            z-index: 2;
+            background: #f8f9fc;
+        }
+
+        /* قسم البطل - تصميم سادة ونظيف */
+        .hero-section {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+            padding: 2rem;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            letter-spacing: -0.5px;
+        }
+        
+        .hero-title i {
+            color: #e67e22;
+            margin-left: 10px;
+        }
+        
+        .hero-sub {
+            font-size: 1.2rem;
+            color: #5a6e7c;
+            margin-bottom: 2rem;
+            font-weight: 500;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c3e50;
+            padding: 10px 24px;
+            border-radius: 40px;
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .scroll-indicator:hover {
+            background: #e67e22;
+            transform: translateX(-50%) translateY(-3px);
+        }
+
+        /* صاحب المحل - بطاقة انيقة */
+        .owner-section {
+            padding: 4rem 2rem;
+            background: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .owner-card {
+            background: #ffffff;
+            border-radius: 48px;
+            padding: 2rem;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.08);
+            border: 1px solid #e9eef3;
+            transition: all 0.3s;
+        }
+        
+        .owner-img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #e67e22;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        
+        .owner-name {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #2c3e50;
+            margin-bottom: 0.3rem;
+        }
+        
+        .owner-title {
+            font-size: 0.9rem;
+            color: #e67e22;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            letter-spacing: 1px;
+        }
+        
+        .owner-desc {
+            font-size: 1rem;
+            color: #4b5e6c;
+            line-height: 1.5;
+        }
+
+        /* روابط التواصل - الوان سادة */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+        
+        .social-icon {
+            background: #ffffff;
+            padding: 0.7rem 1.6rem;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #2c3e50;
+            text-decoration: none;
+            transition: all 0.3s;
+            border: 1px solid #dee4ec;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        
+        .social-icon i {
+            font-size: 1.2rem;
+            color: #e67e22;
+        }
+        
+        .social-icon:hover {
+            background: #e67e22;
+            color: white;
+            transform: translateY(-3px);
+            border-color: #e67e22;
+        }
+        
+        .social-icon:hover i {
+            color: white;
+        }
+
+        /* المنتجات الرئيسية */
+        .products-section {
+            padding: 3rem 2rem;
+            background: #f8f9fc;
+        }
+        
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 2rem;
+            color: #2c3e50;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            display: block;
+            width: 70px;
+            height: 4px;
+            background: #e67e22;
+            margin: 12px auto 0;
+            border-radius: 4px;
+        }
+        
+        .products-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1.8rem;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        
+        .product-card {
+            background: #ffffff;
+            border-radius: 28px;
+            width: 220px;
+            padding: 1.5rem 1rem;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid #eef2f8;
+            cursor: pointer;
+            box-shadow: 0 6px 12px -8px rgba(0,0,0,0.05);
+        }
+        
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 18px 28px -12px rgba(0,0,0,0.12);
+            border-color: #e67e22;
+        }
+        
+        .product-img {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1rem;
+            border-radius: 24px;
+            overflow: hidden;
+            background: #f4f7fb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .product-img img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+        
+        .product-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .product-features {
+            font-size: 0.75rem;
+            color: #6c7f8b;
+            line-height: 1.4;
+        }
+
+        /* زرار المزيد */
+        .more-btn-container {
+            text-align: center;
+            margin-top: 2.5rem;
+        }
+        .btn-more {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-family: 'Cairo', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .btn-more:hover {
+            background: #e67e22;
+            transform: scale(1.02);
+            box-shadow: 0 8px 18px rgba(230,126,34,0.2);
+        }
+
+        /* صفحات الفئات (full screen) */
+        .category-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f8fafc;
+            z-index: 200;
+            overflow-y: auto;
+            padding: 2rem;
+            display: none;
+        }
+        
+        .category-page.active {
+            display: block;
+        }
+        
+        .category-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .back-btn {
+            background: #e2e8f0;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .back-btn:hover {
+            background: #cbd5e1;
+            transform: translateX(-3px);
+        }
+        
+        .category-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #2c3e50;
+        }
+        
+        .category-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        
+        .category-item {
+            background: white;
+            border-radius: 28px;
+            width: 250px;
+            padding: 1.5rem;
+            text-align: center;
+            border: 1px solid #e9edf2;
+            transition: all 0.25s;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.03);
+        }
+        
+        .category-item:hover {
+            transform: translateY(-4px);
+            border-color: #e67e22;
+            box-shadow: 0 18px 28px -10px rgba(0,0,0,0.1);
+        }
+        
+        .category-item-img {
+            width: 100px;
+            height: 100px;
+            border-radius: 24px;
+            overflow: hidden;
+            margin: 0 auto 1rem;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .category-item-img img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
+        
+        .category-item-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .category-item-price {
+            color: #5b6f7e;
+            font-size: 0.8rem;
+            margin-bottom: 0.9rem;
+        }
+        
+        .order-cat-btn {
+            background: #e67e22;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            width: 100%;
+            font-family: 'Cairo', sans-serif;
+        }
+        
+        .order-cat-btn:hover {
+            background: #d35400;
+            transform: scale(1.02);
+        }
+
+        /* نموذج الطلب السريع */
+        .order-section {
+            background: #ffffff;
+            margin: 3rem auto;
+            border-radius: 48px;
+            padding: 2rem;
+            border: 1px solid #eef2f8;
+            max-width: 800px;
+            box-shadow: 0 10px 25px -12px rgba(0,0,0,0.06);
+        }
+        
+        .order-title {
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            color: #2c3e50;
+            font-weight: 700;
+        }
+        
+        .order-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .order-form input, .order-form textarea {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            padding: 12px 18px;
+            border-radius: 50px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 0.95rem;
+            outline: none;
+            color: #1e2a3e;
+        }
+        
+        .order-form textarea {
+            border-radius: 28px;
+            min-height: 100px;
+        }
+        
+        .btn-order {
+            background: #2c3e50;
+            border: none;
+            padding: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-order:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+        }
+        
+        .note {
+            text-align: center;
+            margin-top: 1rem;
+            color: #6c7f8b;
+            font-size: 0.75rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            border-top: 1px solid #e2e8f0;
+            background: #ffffff;
+            font-size: 0.8rem;
+            color: #5a6e7c;
+        }
+        
+        @media (max-width: 700px) {
+            .hero-title { font-size: 2.2rem; }
+            .owner-img { width: 140px; height: 140px; }
+            .owner-name { font-size: 1.5rem; }
+            .product-card { width: 180px; padding: 1rem; }
+            .product-name { font-size: 1rem; }
+            .category-title { font-size: 1.4rem; }
+            .category-item { width: 200px; }
+        }
+        
+        .scroll-top {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #2c3e50;
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 99;
+            transition: 0.2s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .scroll-top:hover {
+            background: #e67e22;
+            transform: scale(1.05);
+        }
+        
+        .scroll-top i {
+            color: white;
+            font-size: 1.2rem;
+        }
+    </style>
+</head>
+<body>
+
+<div id="canvas-container"></div>
+
+<!-- المحتوى الرئيسي بدون شاشة دخول -->
+<div class="main-content" id="mainContent">
+    <div class="hero-section">
+        <h1 class="hero-title"><i class="fas fa-store"></i> هايبر الصباحي</h1>
+        <p class="hero-sub">سوبر ماركت متكامل | جودة وثقة</p>
+        <div class="scroll-indicator" onclick="scrollToOwner()">
+            <i class="fas fa-arrow-down"></i> استكشف
+        </div>
+    </div>
+
+    <div class="owner-section" id="ownerSection">
+        <div class="owner-card">
+            <img src="https://scontent-hbe1-2.xx.fbcdn.net/v/t39.30808-1/409669105_936211314594430_1865921169728275511_n.jpg?stp=dst-jpg_s200x200_tt6&_nc_cat=103&ccb=1-7&_nc_sid=1d2534&_nc_ohc=JQUfyXSFZCoQ7kNvwENhpEX&_nc_oc=AdoegB0I3seholpX9eqUwdzcjMP1xVJJH5zUD-ThEMh5GmqjiRgTa4FJAA9KM2WA5XQ&_nc_zt=24&_nc_ht=scontent-hbe1-2.xx&_nc_gid=1ALuKMGqPBikiqV_O0zwkg&_nc_ss=7a389&oh=00_AfyCzwMgvEqhgT8ramX-m6kFc6CMR35WwUonu9ZLyvYd3A&oe=69CA2B5F" alt="إبراهيم ممدوح" class="owner-img">
+            <h2 class="owner-name">إبراهيم ممدوح</h2>
+            <p class="owner-title">مؤسس ورائد هايبر الصباحي</p>
+            <p class="owner-desc">نسعى لتقديم أفضل المنتجات بأسعار تنافسية، وخدمة مميزة لعملائنا الكرام. تجربة تسوق سلسة وممتعة.</p>
+        </div>
+    </div>
+
+    <div class="social-links">
+        <a href="https://www.tiktok.com/@hima_2003_s?_r=1" target="_blank" class="social-icon"><i class="fab fa-tiktok"></i> تيك توك</a>
+        <a href="https://www.instagram.com/aswaq_al_sabbahy?igsh=dGV6NGNvc2NnZGNj" target="_blank" class="social-icon"><i class="fab fa-instagram"></i> إنستقرام</a>
+        <a href="https://www.facebook.com/share/1BvpSc2mau/" target="_blank" class="social-icon"><i class="fab fa-facebook-f"></i> فيسبوك</a>
+        <a href="https://wa.me/201552055406" target="_blank" class="social-icon"><i class="fab fa-whatsapp"></i> واتساب</a>
+    </div>
+
+    <div class="products-section">
+        <h2 class="section-title">📦 أقسامنا الرئيسية</h2>
+        <div class="products-grid" id="productsGrid">
+            <!-- البطاقات الخمسة الرئيسية + زر المزيد سيظهر تحت -->
+            <div class="product-card" data-category="chips">
+                <div class="product-img"><img src="" alt="شيبسي"></div>
+                <h3 class="product-name">شيبسي و مقرمشات</h3>
+                <p class="product-features">نكهات متنوعة • طازج • عروض</p>
+                <div class="more-btn-container">
+            <button class="btn-more" id="moreProductsBtn"><i class="fas fa-plus-circle"></i>المزيد</button>
+        </div>
+            </div>
+            <div class="product-card" data-category="cheese">
+                <div class="product-img"><img src="" alt="جبنه"></div>
+                <h3 class="product-name">أجبان طازجة</h3>
+                <p class="product-features">جبن بيضاء • شيدر • رومي</p>
+                <div class="more-btn-container">
+            <button class="btn-more" id="moreProductsBtn"><i class="fas fa-plus-circle"></i> المزيد</button>
+        </div>
+            </div>
+            <div class="product-card" data-category="canned">
+                <div class="product-img"><img src="" alt="معلبات"></div>
+                <h3 class="product-name">معلبات & مشروبات</h3>
+                <p class="product-features">تونة • ذرة • كاكولا</p>
+                <div class="more-btn-container">
+            <button class="btn-more" id="moreProductsBtn"><i class="fas fa-plus-circle"></i> المزيد</button>
+        </div>
+            </div>
+            <div class="product-card" data-category="oil">
+                <div class="product-img"><img src="" alt="زيت"></div>
+                <h3 class="product-name">زيوت طعام</h3>
+                <p class="product-features">زيت دوار الشمس • زيتون • صحي</p>
+                <div class="more-btn-container">
+            <button class="btn-more" id="moreProductsBtn"><i class="fas fa-plus-circle"></i> المزيد</button>
+        </div>
+            </div>
+            <div class="product-card" data-category="sugar">
+                <div class="product-img"><img src="" alt="سكر"></div>
+                <h3 class="product-name">سكر وتموينيات</h3>
+                <p class="product-features">سكر ناعم • دقيق • عسل</p>
+                <div class="more-btn-container">
+            <button class="btn-more" id="moreProductsBtn"><i class="fas fa-plus-circle"></i> المزيد</button>
+        </div>
+            </div>
+        </div>
+        <!-- زرار المزيد -->
+        
+    </div>
+
+    <div class="order-section">
+        <h2 class="order-title"><i class="fab fa-whatsapp"></i> طلب سريع - واتساب</h2>
+        <form id="quickOrderForm" class="order-form">
+            <input type="text" id="customerName" placeholder="الاسم بالكامل" required>
+            <input type="tel" id="customerPhone" placeholder="رقم الجوال" required>
+            <textarea id="orderDetails" rows="3" placeholder="أكتب طلبك بالتفصيل (المنتج، الكمية، العنوان...)" required></textarea>
+            <button type="submit" class="btn-order"><i class="fab fa-whatsapp"></i> إرسال الطلب</button>
+        </form>
+        <p class="note">📦 سيتم تحويلك مباشرة إلى واتساب الإدارة لتأكيد الطلب</p>
+    </div>
+
+    <footer>
+        <p>© 2026 هايبر الصباحي | إبراهيم ممدوح - جميع الحقوق محفوظة</p>
+    </footer>
+</div>
+
+<!-- صفحات الفئات لكل المنتجات (نفس هيكل البيانات لكن بألوان سادة) -->
+<div id="categoryChipsPage" class="category-page"><div class="category-header"><button class="back-btn" onclick="closeCategoryPage()"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button><h2 class="category-title">🍟 تشكيلة الشيبس</h2><div style="width:80px;"></div></div><div class="category-grid" id="chipsGrid"></div></div>
+<div id="categoryCheesePage" class="category-page"><div class="category-header"><button class="back-btn" onclick="closeCategoryPage()"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button><h2 class="category-title">🧀 تشكيلة الأجبان</h2><div style="width:80px;"></div></div><div class="category-grid" id="cheeseGrid"></div></div>
+<div id="categoryCannedPage" class="category-page"><div class="category-header"><button class="back-btn" onclick="closeCategoryPage()"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button><h2 class="category-title">🥫 معلبات & مشروبات</h2><div style="width:80px;"></div></div><div class="category-grid" id="cannedGrid"></div></div>
+<div id="categoryOilPage" class="category-page"><div class="category-header"><button class="back-btn" onclick="closeCategoryPage()"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button><h2 class="category-title">🫒 زيوت طعام متنوعة</h2><div style="width:80px;"></div></div><div class="category-grid" id="oilGrid"></div></div>
+<div id="categorySugarPage" class="category-page"><div class="category-header"><button class="back-btn" onclick="closeCategoryPage()"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button><h2 class="category-title">🍬 سكر & مواد تموينية</h2><div style="width:80px;"></div></div><div class="category-grid" id="sugarGrid"></div></div>
+
+<!-- زر العودة للأعلى -->
+<div class="scroll-top" onclick="scrollToTop()">
+    <i class="fas fa-chevron-up"></i>
+</div>
+
+<!-- Three.js خلفية هادئة جدا -->
+<script type="importmap">
+    { "imports": { "three": "https://unpkg.com/three@0.128.0/build/three.module.js" } }
+</script>
+<script type="module">
+    import * as THREE from 'three';
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0xf8f9fc);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(0, 1, 8);
+    const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0xf8f9fc, 1);
+    container.appendChild(renderer.domElement);
+    
+    const ambientLight = new THREE.AmbientLight(0x404060);
+    scene.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(3, 5, 2);
+    scene.add(dirLight);
+    const backLight = new THREE.PointLight(0xccaa88, 0.4);
+    backLight.position.set(-2, 1, -4);
+    scene.add(backLight);
+    
+    // كرة أرضية بسيطة جدا وشفافة
+    const earthGeo = new THREE.SphereGeometry(2.2, 64, 64);
+    const earthMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.6, metalness: 0.1, emissive: 0x2c3e50, emissiveIntensity: 0.08 });
+    const earth = new THREE.Mesh(earthGeo, earthMat);
+    scene.add(earth);
+    
+    // حلقات خفيفة جدا
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(2.8, 0.04, 64, 300), new THREE.MeshStandardMaterial({ color: 0xe67e22, emissive: 0xaa5533, emissiveIntensity: 0.1, transparent: true, opacity: 0.25 }));
+    ring.rotation.x = Math.PI / 2.2;
+    ring.rotation.z = 0.3;
+    scene.add(ring);
+    
+    // نجوم بسيطة
+    const starGeo = new THREE.BufferGeometry();
+    const starPos = [];
+    for(let i=0;i<1200;i++) { starPos.push((Math.random()-0.5)*300, (Math.random()-0.5)*200, (Math.random()-0.5)*120-40); }
+    starGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(starPos), 3));
+    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xa0b8d0, size: 0.12 })));
+    
+    function animate() {
+        requestAnimationFrame(animate);
+        earth.rotation.y += 0.0012;
+        ring.rotation.z += 0.0008;
+        ring.rotation.x = Math.PI/2.2 + Math.sin(Date.now()*0.0005)*0.02;
+        camera.position.x = Math.sin(Date.now()*0.0003)*0.08;
+        camera.lookAt(0, 0, 0);
+        renderer.render(scene, camera);
+    }
+    animate();
+    window.addEventListener('resize', () => { camera.aspect = window.innerWidth/window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+</script>
+
+<script>
+    // منتجات موسعة بنفس الفئات (مجموعة أكبر)
+    const chipsProducts = [
+        { name: "شيبسي بطاطس مالح", img: "https://cdn-icons-png.flaticon.com/512/3132/3132693.png", desc: "ملح وخل - 40 جم" },
+        { name: "شيبسي حار", img: "https://cdn-icons-png.flaticon.com/512/1998/1998612.png", desc: "فلفل حار - 40 جم" },
+        { name: "شيبسي جبنة", img: "https://cdn-icons-png.flaticon.com/512/1046/1046755.png", desc: "جبنة شيدر - 45 جم" },
+        { name: "شيبسي عائلي", img: "https://cdn-icons-png.flaticon.com/512/2481/2481453.png", desc: "حجم كبير - 120 جم" },
+        { name: "تورتيلا ذرة", img: "https://cdn-icons-png.flaticon.com/512/2935/2935458.png", desc: "رقائق ذرة - 100 جم" },
+        { name: "بفك رنج", img: "https://cdn-icons-png.flaticon.com/512/2659/2659983.png", desc: "مقرمشات - 70 جم" },
+        { name: "شيبس كاتشب", img: "https://cdn-icons-png.flaticon.com/512/1998/1998592.png", desc: "نكهة الطماطم - 40 جم" }
+    ];
+    const cheeseProducts = [
+        { name: "جبنة بيضاء طازجة", img: "https://cdn-icons-png.flaticon.com/512/1046/1046755.png", desc: "500 جم - قريش" },
+        { name: "جبنة شيدر مبشور", img: "https://cdn-icons-png.flaticon.com/512/1983/1983622.png", desc: "250 جم - أصفر" },
+        { name: "جبنة رومي قديم", img: "https://cdn-icons-png.flaticon.com/512/4189/4189172.png", desc: "300 جم - فاخر" },
+        { name: "موزاريلا للبيتزا", img: "https://cdn-icons-png.flaticon.com/512/2037/2037375.png", desc: "400 جم - عالية الجودة" },
+        { name: "جبنة فيتا يونانية", img: "https://cdn-icons-png.flaticon.com/512/2849/2849551.png", desc: "350 جم - مالح" },
+        { name: "مثلثات كريمي", img: "https://cdn-icons-png.flaticon.com/512/1327/1327273.png", desc: "8 قطع - سادة" }
+    ];
+    const cannedProducts = [
+        { name: "تونة مصفاة", img: "https://cdn-icons-png.flaticon.com/512/947/947446.png", desc: "185 جم - زيت زيتون" },
+        { name: "فاصوليا بيضاء", img: "https://cdn-icons-png.flaticon.com/512/3540/3540267.png", desc: "400 جم - معلبات" },
+        { name: "ذرة حلوة", img: "https://cdn-icons-png.flaticon.com/512/1792/1792999.png", desc: "340 جم - حبات" },
+        { name: "كاكولا", img: "https://cdn-icons-png.flaticon.com/512/1021/1021282.png", desc: "330 مل - غازية" },
+        { name: "بيبسي", img: "https://cdn-icons-png.flaticon.com/512/1035/1035002.png", desc: "330 مل - كان" },
+        { name: "مرتديلا دجاج", img: "https://cdn-icons-png.flaticon.com/512/2596/2596971.png", desc: "250 جم - لذيذة" }
+    ];
+    const oilProducts = [
+        { name: "زيت عباد الشمس", img: "https://cdn-icons-png.flaticon.com/512/2945/2945718.png", desc: "1 لتر - نقي" },
+        { name: "زيت الذرة", img: "https://cdn-icons-png.flaticon.com/512/4299/4299555.png", desc: "1.5 لتر - صحي" },
+        { name: "زيت زيتون بكر", img: "https://cdn-icons-png.flaticon.com/512/4379/4379677.png", desc: "750 مل - ممتاز" },
+        { name: "زيت دوار الشمس", img: "https://cdn-icons-png.flaticon.com/512/4684/4684432.png", desc: "2 لتر - اقتصادي" },
+        { name: "زيت الكانولا", img: "https://cdn-icons-png.flaticon.com/512/3739/3739452.png", desc: "1.8 لتر - متعدد" }
+    ];
+    const sugarProducts = [
+        { name: "سكر ناعم", img: "https://cdn-icons-png.flaticon.com/512/3190/3190823.png", desc: "1 كجم - أبيض" },
+        { name: "سكر خشن", img: "https://cdn-icons-png.flaticon.com/512/2961/2961568.png", desc: "2 كجم - منزلي" },
+        { name: "سكر بني", img: "https://cdn-icons-png.flaticon.com/512/906/906150.png", desc: "1 كجم - طبيعي" },
+        { name: "دايت سكر", img: "https://cdn-icons-png.flaticon.com/512/1918/1918829.png", desc: "100 قطعة - ستيفيا" },
+        { name: "عسل أسود", img: "https://cdn-icons-png.flaticon.com/512/2397/2397072.png", desc: "500 جم - حديد" },
+        { name: "دقيق أبيض", img: "https://cdn-icons-png.flaticon.com/512/762/762719.png", desc: "2 كجم - فاخر" }
+    ];
+
+    function buildCategoryPage(gridId, products) {
+        const grid = document.getElementById(gridId);
+        if(!grid) return;
+        grid.innerHTML = '';
+        products.forEach(prod => {
+            const card = document.createElement('div'); card.className = 'category-item';
+            card.innerHTML = `<div class="category-item-img"><img src="${prod.img}" alt="${prod.name}"></div><div class="category-item-name">${prod.name}</div><div class="category-item-price">${prod.desc}</div><button class="order-cat-btn" onclick="orderProduct('${prod.name}', '${prod.desc}')">اطلب عبر واتساب <i class="fab fa-whatsapp"></i></button>`;
+            grid.appendChild(card);
+        });
+    }
+    
+    window.orderProduct = function(productName, desc) { 
+        const msg = `🛍️ مرحباً، أرغب في طلب منتج: ${productName} (${desc}) من هايبر الصباحي.`;
+        window.open(`https://wa.me/201552055406?text=${encodeURIComponent(msg)}`, '_blank'); 
+    };
+    
+    function openCategoryPage(pageId, gridId, products) { 
+        buildCategoryPage(gridId, products); 
+        document.getElementById(pageId).classList.add('active'); 
+        document.getElementById('mainContent').style.display = 'none'; 
+        document.body.style.overflow = 'hidden'; 
+    }
+    window.closeCategoryPage = function() { 
+        document.querySelectorAll('.category-page').forEach(p => p.classList.remove('active')); 
+        document.getElementById('mainContent').style.display = 'block'; 
+        document.body.style.overflow = 'auto'; 
+    };
+    
+    // ربط البطاقات الرئيسية
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            const category = card.getAttribute('data-category');
+            if(category === 'chips') openCategoryPage('categoryChipsPage', 'chipsGrid', chipsProducts);
+            else if(category === 'cheese') openCategoryPage('categoryCheesePage', 'cheeseGrid', cheeseProducts);
+            else if(category === 'canned') openCategoryPage('categoryCannedPage', 'cannedGrid', cannedProducts);
+            else if(category === 'oil') openCategoryPage('categoryOilPage', 'oilGrid', oilProducts);
+            else if(category === 'sugar') openCategoryPage('categorySugarPage', 'sugarGrid', sugarProducts);
+        });
+    });
+    
+    // زرار المزيد -> فتح صفحة فئات عائمة بسيطة تعرض جميع الأقسام الخمسة بشكل موسع أو إعادة توجيه؟ نفضل عرض popup? لكن نربطه بعرض نفس الأقسام كفكرة
+    document.getElementById('moreProductsBtn').addEventListener('click', () => {
+        // يمكن فتح قائمة منسدلة أو التنقل إلى أول فئة chips كبداية سلسة، لكن الأفضل عرض رسالة أو عرض نافذة منبثقة
+        // نقوم بعمل scroll سلس لأول منتج مع رسالة توجيهية أو عرض صفحة quick list
+        alert("يمكنك الضغط على أي قسم من الأقسام الرئيسية أعلاه لعرض جميع المنتجات المتوفرة. 📦");
+        document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth' });
+    });
+    
+    // نموذج الطلب
+    const form = document.getElementById('quickOrderForm');
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        const name = document.getElementById('customerName').value.trim();
+        const phone = document.getElementById('customerPhone').value.trim();
+        const order = document.getElementById('orderDetails').value.trim();
+        if(!name || !phone || !order) { alert("يرجى ملء جميع الحقول"); return; }
+        const msg = `🌟 *طلب جديد من هايبر الصباحي* 🌟%0A👤 *الاسم:* ${name}%0A📞 *الجوال:* ${phone}%0A📦 *تفاصيل الطلب:*%0A${order}`;
+        window.open(`https://wa.me/201552055406?text=${encodeURIComponent(msg)}`, '_blank');
+        alert(`✅ تم إرسال طلبك، سيتم التواصل معك قريباً ${name}`);
+        form.reset();
+    });
+    
+    function scrollToOwner() { document.getElementById('ownerSection').scrollIntoView({ behavior: 'smooth' }); }
+    function scrollToTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    window.scrollToOwner = scrollToOwner;
+    window.scrollToTop = scrollToTop;
+</script>
+</body>
+</html>
